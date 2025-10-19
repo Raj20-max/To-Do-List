@@ -1,0 +1,192 @@
+/* Smart, sharp, animated dark/light theme using CSS variables */
+:root{
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.97));
+    --muted: #6b7280;
+    --muted-rgb: 107,117,128;
+    --text: #0f1724;
+    --accent: #6c8cff;
+    --accent-dark: #4e6fe6;
+    --danger: #ff6b6b;
+    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 8px 30px rgba(11,14,22,0.06);
+    --radius: 12px;
+    --glass-border: rgba(108,140,255,0.12);
+    --transition: 300ms cubic-bezier(.2,.9,.3,1);
+}
+
+@media (prefers-color-scheme: dark){
+    :root{
+        --bg: #071022;
+        --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        --muted: #9aa4b2;
+        --muted-rgb: 154,164,178;
+        --text: #e6eef8;
+        --accent: #8aa8ff;
+        --accent-dark: #6f94ff;
+        --danger: #ff8b8b;
+        --glass: rgba(255,255,255,0.03);
+        --shadow: 0 10px 30px rgba(2,6,23,0.5);
+        --glass-border: rgba(138,168,255,0.06);
+        --transition: 300ms cubic-bezier(.2,.9,.3,1);
+    }
+}
+
+/* explicit dark class override (JS toggles) */
+body.theme-dark{
+    --bg: #071022;
+    --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    --muted: #9aa4b2;
+    --text: #e6eef8;
+    --accent: #8aa8ff;
+    --accent-dark: #6f94ff;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 400px at 10% 10%, rgba(108,140,255,0.06), transparent),
+                radial-gradient(900px 300px at 90% 90%, rgba(255,108,108,0.02), transparent),
+                var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:40px 20px;
+}
+
+/* App layout */
+.app{max-width:720px;margin:0 auto}
+.topbar{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+}
+.title{
+    display:flex;align-items:center;gap:12px;margin:0;font-weight:700;letter-spacing:-0.02em;font-size:1.6rem;
+}
+.title .logo{
+    width:38px;height:38px;object-fit:cover;border-radius:8px;box-shadow:0 6px 18px rgba(12,18,40,0.08);
+    transition:transform 220ms ease, box-shadow 220ms ease;
+}
+.title .logo:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px rgba(12,18,40,0.12);}
+
+.controls{display:flex;gap:12px;align-items:center}
+.icon-btn{
+    border:0;background:transparent;padding:8px;border-radius:10px;
+    color:var(--accent);cursor:pointer;display:inline-grid;place-items:center;
+    transition:transform var(--transition), background var(--transition);
+}
+.icon-btn:active{transform:scale(.96)}
+
+/* container card */
+.container{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--glass-border);
+    backdrop-filter: blur(8px) saturate(120%);
+    transition:all var(--transition);
+    max-width:720px;
+    margin:0 auto;
+}
+
+/* input */
+.add-form{margin-bottom:16px}
+.input-wrap{display:flex;gap:8px}
+#taskInput{
+    flex:1;padding:12px 14px;border-radius:10px;border:1px solid transparent;background:transparent;
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.02);
+    outline:none;font-size:15px;color:var(--text);
+    transition:box-shadow var(--transition), transform var(--transition);
+}
+/* use a safe placeholder color rather than experimental color-mix */
+#taskInput::placeholder{color:rgba(var(--muted-rgb),0.65)}
+#taskInput:focus{box-shadow:0 6px 20px rgba(108,140,255,0.08);transform:translateY(-2px);}
+
+.add-btn{
+    /* fallback gradient using defined accent + accent-dark */
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+    color:white;border:0;padding:10px;border-radius:10px;cursor:pointer;display:grid;place-items:center;
+    box-shadow:0 8px 20px rgba(108,140,255,0.18);transition:transform var(--transition);
+}
+.add-btn:active{transform:translateY(1px) scale(.99)}
+
+/* task list */
+.task-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.task{
+    display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:var(--card-gradient);
+    transition:transform var(--transition), box-shadow var(--transition), opacity 240ms ease;
+    will-change:transform,opacity;
+    border:1px solid rgba(0,0,0,0.03);
+}
+.task.enter{animation:popIn .36s cubic-bezier(.2,.9,.3,1)}
+@keyframes popIn{
+    0{transform:translateY(8px) scale(.995);opacity:0}
+    60%{transform:translateY(-4px) scale(1.01)}
+    100%{transform:translateY(0) scale(1);opacity:1}
+}
+
+.check{
+    width:44px;height:44px;border-radius:10px;display:grid;place-items:center;cursor:pointer;
+    border:1px solid rgba(0,0,0,0.06);transition:background var(--transition), transform var(--transition);
+    color:var(--accent);
+    background:transparent;
+}
+.check svg{opacity:0;transform:scale(.6);transition:all var(--transition)}
+/* simpler, compatible checked background */
+.check.done{background: linear-gradient(135deg, rgba(76,120,255,0.95), var(--accent)); color:white}
+.check.done svg{opacity:1;transform:scale(1)}
+
+.task-content{flex:1;word-break:break-word}
+.task-title{font-weight:600}
+.task-title.done{opacity:.6;text-decoration:line-through;color:var(--muted)}
+.task-meta{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* actions */
+.actions{display:flex;gap:10px;align-items:center}
+.icon-small{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:color var(--transition), transform var(--transition)}
+.icon-small:hover{color:var(--danger);transform:translateY(-2px)}
+.text-btn{background:none;border:0;color:var(--muted);cursor:pointer;padding:8px;border-radius:8px}
+
+/* done-indicator next to trash (visible when task.done) */
+.done-indicator{
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:transparent;color:var(--muted);
+    border:1px solid transparent;opacity:0;transform:translateY(6px) scale(.92);
+    transition:all 260ms cubic-bezier(.2,.9,.3,1);cursor:pointer;
+}
+.done-indicator svg{stroke:currentColor}
+.done-indicator.visible{
+    opacity:1;transform:translateY(0) scale(1);
+    background:linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+    color:white;border-color:rgba(0,0,0,0.06);
+    box-shadow:0 6px 18px rgba(34,197,94,0.14);
+}
+.done-indicator:active{transform:scale(.98)}
+
+/* footer */
+.footer{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+.filters{display:flex;gap:8px}
+.filter{background:transparent;border:0;padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer;transition:all var(--transition)}
+.filter.active{background:linear-gradient(90deg, rgba(108,140,255,0.12), rgba(108,140,255,0.06));color:var(--accent);box-shadow:inset 0 -1px 0 rgba(255,255,255,0.02)}
+
+/* small screens */
+@media (max-width:520px){
+    .topbar{align-items:flex-start}
+    .title{font-size:1.2rem}
+    .add-btn{padding:9px}
+}
+
+/* subtle hover for whole list */
+.task:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(2,6,23,0.12)}
+/* remove animation when reducing motion */
+@media (prefers-reduced-motion: reduce){
+    *{transition:none!important;animation:none!important}
+}
+
+
+
+localStorage.removeItem('todo.tasks.v1')<script src="js/app.js" defer></script>
